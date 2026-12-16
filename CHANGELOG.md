@@ -1,3 +1,9 @@
+## 1.0.4
+
+- Reduced the minimum bar width from 160 to 80
+- Reserved space for mana percentages so long names do not overlap them
+- Added class-colored names, enabled by default and toggleable in settings
+
 ## 1.0.3
 
 - Added optional low mana bar coloring with an adjustable threshold and party/raid settings
