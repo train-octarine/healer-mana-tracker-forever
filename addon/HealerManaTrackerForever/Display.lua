@@ -6,9 +6,9 @@ addon.Display = Display
 
 local panelPadding = 4
 local rowGap = 2
-local valueTextWidthFactor = 5.3
 local statusTextWidthFactor = 7
 local previewManaPercentages = { 100, 63, 17 }
+local percentageTextMeasurement, percentageTextWidth
 
 local function CreateBorder(frame)
     local sides = {}
@@ -77,6 +77,10 @@ function Display.Initialize()
 
     Display.frame, Display.background, Display.border = frame, background, border
     Display.viewport, Display.content, Display.empty, Display.thumb = viewport, content, empty, thumb
+
+    percentageTextMeasurement = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    percentageTextMeasurement:SetFormattedText(Locale.percentage, 100)
+    percentageTextMeasurement:Hide()
 end
 
 function Display.ApplyPosition()
@@ -145,8 +149,10 @@ end
 
 local function LayoutRowText(row, rowWidth, fontSize)
     local showValue = Config.values.showPercent or row.unitStatus ~= nil
-    local valueTextWidth = fontSize * (row.unitStatus and statusTextWidthFactor or valueTextWidthFactor)
-    valueTextWidth = math.min(valueTextWidth, rowWidth / 2)
+    local valueTextWidth = percentageTextWidth
+    if row.unitStatus then
+        valueTextWidth = math.min(fontSize * statusTextWidthFactor, rowWidth / 2)
+    end
     local reservedWidth = showValue and valueTextWidth + 13 or 12
     row.nameText:SetWidth(rowWidth - reservedWidth)
     row.valueText:SetWidth(valueTextWidth)
@@ -158,6 +164,8 @@ local function Layout(rowCount)
     local frame, viewport = Display.frame, Display.viewport
     local rowHeight = settings.rowHeight
     local fontSize = math.min(settings.fontSize, rowHeight - 2)
+    percentageTextMeasurement:SetFontHeight(fontSize)
+    percentageTextWidth = math.ceil(percentageTextMeasurement:GetStringWidth()) + 2
     local rowStride = rowHeight + rowGap
     local contentHeight = math.max(1, rowCount) * rowStride - rowGap
     local availableHeight = UIParent:GetHeight() * 0.8 / frame:GetScale() - 2 * panelPadding
