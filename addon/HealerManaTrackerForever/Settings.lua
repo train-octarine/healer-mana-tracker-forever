@@ -18,7 +18,7 @@ local defaultSettings = {
 }
 
 local sliderRanges = {
-    width = { minimum = 160, maximum = 400, step = 4 },
+    width = { minimum = 80, maximum = 400, step = 4 },
     rowHeight = { minimum = 18, maximum = 36, step = 1 },
     fillOpacity = { minimum = 0, maximum = 100, step = 5 },
     backgroundOpacity = { minimum = 0, maximum = 100, step = 5 },

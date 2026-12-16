@@ -146,6 +146,7 @@ end
 local function LayoutRowText(row, rowWidth, fontSize)
     local showValue = Config.values.showPercent or row.unitStatus ~= nil
     local valueTextWidth = fontSize * (row.unitStatus and statusTextWidthFactor or valueTextWidthFactor)
+    valueTextWidth = math.min(valueTextWidth, rowWidth / 2)
     local reservedWidth = showValue and valueTextWidth + 13 or 12
     row.nameText:SetWidth(rowWidth - reservedWidth)
     row.valueText:SetWidth(valueTextWidth)
