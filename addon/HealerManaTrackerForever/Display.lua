@@ -8,6 +8,7 @@ local panelPadding = 4
 local rowGap = 2
 local statusTextWidthFactor = 7
 local previewManaPercentages = { 100, 63, 17 }
+local previewClasses = { "PRIEST", "PALADIN", "DRUID" }
 local percentageTextMeasurement, percentageTextWidth
 
 local function CreateBorder(frame)
@@ -147,6 +148,21 @@ function Display.ScrollTo(scrollOffset)
     end
 end
 
+local function ApplyNameColor(row)
+    local color = Config.values.classColoredNames and RAID_CLASS_COLORS[row.classToken]
+    if color then
+        row.nameText:SetTextColor(color.r, color.g, color.b)
+    else
+        row.nameText:SetTextColor(1, 1, 1)
+    end
+end
+
+function Display.UpdateNameColors()
+    for _, row in ipairs(Display.rows) do
+        ApplyNameColor(row)
+    end
+end
+
 local function LayoutRowText(row, rowWidth, fontSize)
     local showValue = Config.values.showPercent or row.unitStatus ~= nil
     local valueTextWidth = percentageTextWidth
@@ -268,16 +284,19 @@ function Display.Render(roster, previewEnabled)
         row.useLowManaColor = useLowManaColor
         if previewEnabled then
             row.unitStatus = nil
+            row.classToken = previewClasses[index]
             row.nameText:SetText(Locale.sampleNames[index])
             Mana.SetPreviewPercent(row, previewManaPercentages[index], Config.values.showPercent)
         else
             local member = roster.trackedMembers[index]
+            row.classToken = member.classToken
             local name = member.name or Locale.unknown
             row.nameText:SetText(member.isHealerCandidate and Locale.candidate:format(name) or name)
             Display.rowsByUnit[member.unitToken] = row
             row.unitStatus = Mana.ReadUnitStatus(member.unitToken)
             ShowUnitMana(row, member.unitToken)
         end
+        ApplyNameColor(row)
         row:Show()
     end
     for index = rowCount + 1, #Display.rows do

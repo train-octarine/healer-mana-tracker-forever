@@ -11,6 +11,7 @@ local defaultSettings = {
     scale = 100,
     fontSize = 12,
     showPercent = true,
+    classColoredNames = true,
     showBorder = true,
     locked = true,
     lowManaColorMode = "disabled",

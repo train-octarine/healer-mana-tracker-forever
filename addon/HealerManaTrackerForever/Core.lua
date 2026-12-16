@@ -22,6 +22,8 @@ function addon.ChangeOption(settingKey, value)
     Config.SetOption(settingKey, value)
     if settingKey == "tracking" then
         addon.RefreshRoster()
+    elseif settingKey == "classColoredNames" then
+        Display.UpdateNameColors()
     elseif settingKey == "visibility" or settingKey == "hideWithoutHealers" or settingKey == "showPercent"
         or settingKey == "lowManaColorMode" or settingKey == "lowManaColorThreshold" then
         RenderPanel()

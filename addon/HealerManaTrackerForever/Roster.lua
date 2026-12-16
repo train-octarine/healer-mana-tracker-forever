@@ -39,7 +39,7 @@ local function ReadCharacterIdentity(unitToken)
     return name
 end
 
-local function GetHealerStatus(unitToken, override)
+local function GetHealerStatus(unitToken, override, classToken)
     if override == "include" then
         return "healer"
     elseif override == "exclude" then
@@ -55,8 +55,7 @@ local function GetHealerStatus(unitToken, override)
         end
     end
 
-    local _, classToken = UnitClass(unitToken)
-    if not isSecret(classToken) and healingClasses[classToken] then
+    if healingClasses[classToken] then
         return "candidate"
     end
 end
@@ -69,13 +68,18 @@ local function AddGroupMember(unitToken)
 
     local name, realm, characterKey = ReadCharacterIdentity(unitToken)
     local override = characterKey and Config.values.overrides[characterKey]
-    local healerStatus = GetHealerStatus(unitToken, override)
+    local _, classToken = UnitClass(unitToken)
+    if isSecret(classToken) then
+        classToken = nil
+    end
+    local healerStatus = GetHealerStatus(unitToken, override, classToken)
     local trackAllManaUsers = Config.values.tracking == "allMana"
     local member = {
         unitToken = unitToken,
         name = name,
         realm = realm,
         characterKey = characterKey,
+        classToken = classToken,
         isHealerCandidate = healerStatus == "candidate" and not trackAllManaUsers,
     }
     Roster.manaUsers[#Roster.manaUsers + 1] = member

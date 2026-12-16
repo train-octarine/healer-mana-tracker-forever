@@ -5,7 +5,7 @@ local Options = { rows = {} }
 addon.Options = Options
 
 local settingOrder = {
-    "visibility", "hideWithoutHealers", "tracking", "locked", "showPercent", "showBorder",
+    "visibility", "hideWithoutHealers", "tracking", "locked", "showPercent", "classColoredNames", "showBorder",
     "lowManaColorMode", "lowManaColorThreshold",
     "width", "rowHeight", "fontSize", "scale", "fillOpacity", "backgroundOpacity",
 }
