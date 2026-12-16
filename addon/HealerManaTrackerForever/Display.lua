@@ -7,8 +7,8 @@ addon.Display = Display
 local panelPadding = 4
 local rowGap = 2
 local statusTextWidthFactor = 7
-local previewManaPercentages = { 100, 63, 17 }
-local previewClasses = { "PRIEST", "PALADIN", "DRUID" }
+local previewManaPercentages = { 100, 63, 17, 40 }
+local previewClasses = { "PRIEST", "DRUID", "PALADIN", "SHAMAN" }
 local percentageTextMeasurement, percentageTextWidth
 
 local function CreateBorder(frame)
