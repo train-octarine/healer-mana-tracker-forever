@@ -114,6 +114,17 @@ function Roster.Rebuild()
         Roster.groupType = "solo"
         AddGroupMember("player")
     end
+
+    if Config.values.playerFirst then
+        local playerUnitToken = Roster.ResolveUnitToken("player")
+        for index = 2, #Roster.trackedMembers do
+            if Roster.trackedMembers[index].unitToken == playerUnitToken then
+                local member = table.remove(Roster.trackedMembers, index)
+                table.insert(Roster.trackedMembers, 1, member)
+                break
+            end
+        end
+    end
 end
 
 function Roster.ResolveUnitToken(eventUnitToken)

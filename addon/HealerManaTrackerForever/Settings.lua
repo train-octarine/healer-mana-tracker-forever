@@ -4,6 +4,7 @@ local defaultSettings = {
     visibility = "grouped",
     hideWithoutHealers = false,
     tracking = "automatic",
+    playerFirst = true,
     width = 224,
     rowHeight = 22,
     fillOpacity = 80,

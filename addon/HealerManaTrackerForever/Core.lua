@@ -20,7 +20,7 @@ end
 
 function addon.ChangeOption(settingKey, value)
     Config.SetOption(settingKey, value)
-    if settingKey == "tracking" then
+    if settingKey == "tracking" or settingKey == "playerFirst" then
         addon.RefreshRoster()
     elseif settingKey == "classColoredNames" then
         Display.UpdateNameColors()

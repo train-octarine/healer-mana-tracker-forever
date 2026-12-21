@@ -1,3 +1,7 @@
+## 1.0.5
+
+- Added "Show yourself first", enabled by default, to place players character at the top when tracked
+
 ## 1.0.4
 
 - Reduced the minimum bar width from 160 to 80

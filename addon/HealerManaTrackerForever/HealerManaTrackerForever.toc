@@ -9,7 +9,7 @@
 ## Notes-frFR: Affiche le mana des soigneurs en groupe et en raid dans World of Warcraft: Forever
 ## Notes-ptBR: Exibe a mana dos curadores em grupos e raides de World of Warcraft: Forever
 ## Author: train-octarine
-## Version: 1.0.4
+## Version: 1.0.5
 ## IconTexture: Interface\AddOns\HealerManaTrackerForever\Media\Icon.tga
 ## SavedVariables: HealerManaTrackerForeverDB
 
