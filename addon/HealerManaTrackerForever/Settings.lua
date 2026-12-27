@@ -13,6 +13,7 @@ local defaultSettings = {
     fontSize = 12,
     showPercent = true,
     classColoredNames = true,
+    showRoleIcons = false,
     showBorder = true,
     locked = true,
     lowManaColorMode = "disabled",

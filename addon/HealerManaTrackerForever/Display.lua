@@ -9,6 +9,15 @@ local rowGap = 2
 local statusTextWidthFactor = 7
 local previewManaPercentages = { 100, 63, 17, 40 }
 local previewClasses = { "PRIEST", "DRUID", "PALADIN", "SHAMAN" }
+local previewRoles = { "HEALER", "DAMAGER", "TANK", "HEALER" }
+local roleIconSize = 16
+local roleIconGap = 4
+local roleIconAtlases = {
+    HEALER = "UI-LFG-RoleIcon-Healer-Micro-Raid",
+    DAMAGER = "UI-LFG-RoleIcon-DPS-Micro-Raid",
+    TANK = "UI-LFG-RoleIcon-Tank-Micro-Raid",
+}
+local roleIconOptions = { displayRoleIcon = true, textureMap = roleIconAtlases }
 local percentageTextMeasurement, percentageTextWidth
 
 local function CreateBorder(frame)
@@ -132,6 +141,12 @@ local function GetOrCreateManaRow(index)
     row.valueText:SetJustifyH("RIGHT")
     row.valueText:SetWordWrap(false)
     row.valueText:SetMaxLines(1)
+
+    row.roleIcon = row:CreateTexture(nil, "OVERLAY")
+    row.roleIcon:SetSize(roleIconSize, roleIconSize)
+    row.roleIcon:SetPoint("RIGHT", row, "LEFT", -roleIconGap, 0)
+    row.roleIcon:Hide()
+    row.optionTable = roleIconOptions
     Display.rows[index] = row
     return row
 end
@@ -163,6 +178,24 @@ function Display.UpdateNameColors()
     end
 end
 
+local function UpdateRoleIcon(row)
+    if not Config.values.showRoleIcons then
+        row.roleIcon:Hide()
+    elseif row.unit and UnitFrameUtil and UnitFrameUtil.UpdateUnitFrameRoleIcon then
+        -- Let the client draw assigned roles that may be secret.
+        UnitFrameUtil.UpdateUnitFrameRoleIcon(row)
+    else
+        local atlas = roleIconAtlases[row.assignedRole]
+        if atlas then
+            row.roleIcon:SetAtlas(atlas)
+            row.roleIcon:SetSize(roleIconSize, roleIconSize)
+            row.roleIcon:Show()
+        else
+            row.roleIcon:Hide()
+        end
+    end
+end
+
 local function LayoutRowText(row, rowWidth, fontSize)
     local showValue = Config.values.showPercent or row.unitStatus ~= nil
     local valueTextWidth = percentageTextWidth
@@ -190,8 +223,9 @@ local function Layout(rowCount)
     Display.maxScrollOffset = contentHeight - viewportHeight
     local canScroll = Display.maxScrollOffset > 0
     local viewportWidth = settings.width - (canScroll and 4 or 0)
+    local roleIconColumnWidth = settings.showRoleIcons and roleIconSize + roleIconGap or 0
 
-    frame:SetSize(settings.width + 2 * panelPadding, viewportHeight + 2 * panelPadding)
+    frame:SetSize(settings.width + roleIconColumnWidth + 2 * panelPadding, viewportHeight + 2 * panelPadding)
     if settings.locked then
         SaveDragPosition(frame)
     end
@@ -201,9 +235,9 @@ local function Layout(rowCount)
     for _, line in ipairs(Display.border) do
         line:SetShown(settings.showBorder)
     end
-    viewport:SetSize(viewportWidth, viewportHeight)
+    viewport:SetSize(viewportWidth + roleIconColumnWidth, viewportHeight)
     viewport:EnableMouseWheel(canScroll)
-    Display.content:SetSize(viewportWidth, contentHeight)
+    Display.content:SetSize(viewportWidth + roleIconColumnWidth, contentHeight)
     Display.thumb:SetShown(canScroll)
     if canScroll then
         Display.thumb:SetHeight(math.min(viewportHeight, math.max(10, viewportHeight ^ 2 / contentHeight)))
@@ -212,7 +246,12 @@ local function Layout(rowCount)
     Display.empty:SetShown(rowCount == 0)
     for index = 1, rowCount do
         local row = Display.rows[index]
+        if index == 1 then
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", Display.content, "TOPLEFT", roleIconColumnWidth, 0)
+        end
         row:SetSize(viewportWidth, rowHeight)
+        UpdateRoleIcon(row)
         Mana.ApplyBarColor(row)
         row.nameText:SetFontHeight(fontSize)
         row.valueText:SetFontHeight(fontSize)
@@ -283,12 +322,16 @@ function Display.Render(roster, previewEnabled)
         local row = GetOrCreateManaRow(index)
         row.useLowManaColor = useLowManaColor
         if previewEnabled then
+            row.unit = nil
+            row.assignedRole = previewRoles[index]
             row.unitStatus = nil
             row.classToken = previewClasses[index]
             row.nameText:SetText(Locale.sampleNames[index])
             Mana.SetPreviewPercent(row, previewManaPercentages[index], Config.values.showPercent)
         else
             local member = roster.trackedMembers[index]
+            row.unit = member.unitToken
+            row.assignedRole = member.assignedRole
             row.classToken = member.classToken
             local name = member.name or Locale.unknown
             row.nameText:SetText(member.isHealerCandidate and Locale.candidate:format(name) or name)

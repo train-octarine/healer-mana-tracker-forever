@@ -39,20 +39,17 @@ local function ReadCharacterIdentity(unitToken)
     return name
 end
 
-local function GetHealerStatus(unitToken, override, classToken)
+local function GetHealerStatus(assignedRole, override, classToken)
     if override == "include" then
         return "healer"
     elseif override == "exclude" then
         return
     end
 
-    local assignedRole = UnitGroupRolesAssigned(unitToken)
-    if not isSecret(assignedRole) then
-        if assignedRole == "HEALER" then
-            return "healer"
-        elseif assignedRole == "TANK" or assignedRole == "DAMAGER" then
-            return
-        end
+    if assignedRole == "HEALER" then
+        return "healer"
+    elseif assignedRole == "TANK" or assignedRole == "DAMAGER" then
+        return
     end
 
     if healingClasses[classToken] then
@@ -72,7 +69,11 @@ local function AddGroupMember(unitToken)
     if isSecret(classToken) then
         classToken = nil
     end
-    local healerStatus = GetHealerStatus(unitToken, override, classToken)
+    local assignedRole = UnitGroupRolesAssigned(unitToken)
+    if isSecret(assignedRole) then
+        assignedRole = nil
+    end
+    local healerStatus = GetHealerStatus(assignedRole, override, classToken)
     local trackAllManaUsers = Config.values.tracking == "allMana"
     local member = {
         unitToken = unitToken,
@@ -80,6 +81,7 @@ local function AddGroupMember(unitToken)
         realm = realm,
         characterKey = characterKey,
         classToken = classToken,
+        assignedRole = assignedRole,
         isHealerCandidate = healerStatus == "candidate" and not trackAllManaUsers,
     }
     Roster.manaUsers[#Roster.manaUsers + 1] = member

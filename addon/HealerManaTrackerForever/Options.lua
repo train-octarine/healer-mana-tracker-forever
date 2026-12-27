@@ -6,7 +6,7 @@ addon.Options = Options
 
 local settingOrder = {
     "visibility", "hideWithoutHealers", "tracking", "playerFirst",
-    "locked", "showPercent", "classColoredNames", "showBorder",
+    "locked", "showPercent", "classColoredNames", "showRoleIcons", "showBorder",
     "lowManaColorMode", "lowManaColorThreshold",
     "width", "rowHeight", "fontSize", "scale", "fillOpacity", "backgroundOpacity",
 }

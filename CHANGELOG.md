@@ -1,6 +1,10 @@
+## 1.0.6
+
+- Added optional WoW role icons beside the mana bars, disabled by default
+
 ## 1.0.5
 
-- Added "Show yourself first", enabled by default, to place players character at the top when tracked
+- Added "Show yourself first", enabled by default, to place players character in raid at the top when tracked
 
 ## 1.0.4
 
